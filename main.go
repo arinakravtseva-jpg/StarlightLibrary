@@ -2,6 +2,25 @@ package main
 
 import "fmt"
 
+type Book struct {
+	Title       string
+	Author      string
+	Year        int
+	Description string
+	Available   bool
+}
+
+type User struct {
+	ID       int
+	Login    string
+	Password string
+	Role     string
+}
+
+type LibraryItem interface {
+	GetInfo()
+}
+
 func main() {
 	libraryName := "Starlight Library"
 	rating := 4.8
@@ -25,9 +44,38 @@ func main() {
 		"House of Sky and Breath",
 		"House of Flame and Shadow",
 	}
-	bookCount := len(books)
 	bookTitle := "A Court of Thorns and Roses"
-	isAvailable := true
+	book := Book{
+		Title:       "A Court of Thorns and Roses",
+		Author:      "Sarah J. Maas",
+		Year:        2015,
+		Description: "Fantasy novel",
+		Available:   true,
+	}
+
+	var item LibraryItem = book
+	item.GetInfo()
+
+	book.CheckAvailability()
+	book.BorrowBook()
+	book.CheckAvailability()
+	user := User{
+		ID:       1,
+		Login:    "reader01",
+		Password: "hashed_password",
+		Role:     "client",
+	}
+
+	fmt.Println("Book title:", book.Title)
+	fmt.Println("Author:", book.Author)
+	fmt.Println("Year:", book.Year)
+	fmt.Println("Description:", book.Description)
+	fmt.Println("Available:", book.Available)
+
+	fmt.Println("User ID:", user.ID)
+	fmt.Println("User login:", user.Login)
+	fmt.Println("User role:", user.Role)
+
 	bookavailability := map[string]bool{
 		"A Court of Thorns and Roses": true,
 		"Throne of Glass":             false,
@@ -44,13 +92,19 @@ func main() {
 	fmt.Println("Throne of Glass available:", bookavailability["Throne of Glass"])
 	action := "add"
 
+	foundBook, err := findBook(books, "Throne of Glass")
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Found:", foundBook)
+	}
+
 	fmt.Println("Library:", libraryName)
-	fmt.Println("Books:", bookCount)
 	fmt.Println("Rating:", rating)
 	fmt.Println("Is open:", isOpen)
 
 	fmt.Println("Book:", bookTitle)
-	if isAvailable {
+	if book.Available {
 		fmt.Println("Status: Available")
 	} else {
 		fmt.Println("Status: Borrowed")
@@ -66,6 +120,7 @@ func main() {
 	default:
 		fmt.Println("Unknown action")
 	}
+	fmt.Println("Books:", len(books))
 
 }
 func showBooks(books []string) {
@@ -83,8 +138,30 @@ func searchBooks(books []string, title string) {
 	}
 	fmt.Println("Book not found")
 }
+func findBook(books []string, title string) (string, error) {
+	for _, book := range books {
+		if book == title {
+			return book, nil
+		}
+	}
+	return "", fmt.Errorf("book not found: %s", title)
+}
 func addBooks(books []string, title string) []string {
 	books = append(books, title)
 	fmt.Println("Book added:", title)
 	return books
+}
+func (b Book) CheckAvailability() {
+	if b.Available {
+		fmt.Println("This book is available")
+	} else {
+		fmt.Println("This book is borrowed")
+	}
+}
+func (b *Book) BorrowBook() {
+	b.Available = false
+}
+func (b Book) GetInfo() {
+	fmt.Println("Title:", b.Title)
+	fmt.Println("Author:", b.Author)
 }
