@@ -8,6 +8,7 @@ type Book struct {
 	Description string
 	Available   bool
 	BorrowerID  *uint
+	Borrower    *User `gorm:"foreignKey:BorrowerID"`
 }
 type User struct {
 	ID       uint   `gorm:"primaryKey"`

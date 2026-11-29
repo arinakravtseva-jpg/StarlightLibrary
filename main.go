@@ -63,6 +63,53 @@ func main() {
 		return
 	}
 
+	borrower := User{
+		Login:    "reader03",
+		Password: "hashed_password",
+		Role:     "client",
+	}
+
+	if err := CreateUser(db, &borrower); err != nil {
+		fmt.Println("Create borrower error:", err)
+		return
+	}
+
+	borrowerID := borrower.ID
+
+	borrowedBook := Book{
+		Title:      "The Stolen Heir",
+		Author:     "Holly Black",
+		Year:       2023,
+		Available:  false,
+		BorrowerID: &borrowerID,
+	}
+
+	if err := CreateBook(db, &borrowedBook); err != nil {
+		fmt.Println("Create borrowed book error:", err)
+		return
+	}
+
+	var bookFromDatabase Book
+
+	if err := db.Preload("Borrower").First(&bookFromDatabase, borrowedBook.ID).Error; err != nil {
+		fmt.Println("Find borrowed book error:", err)
+		return
+	}
+
+	if bookFromDatabase.Borrower != nil {
+		fmt.Println("Book borrowed by:", bookFromDatabase.Borrower.Login)
+	}
+
+	if err := DeleteBook(db, borrowedBook.ID); err != nil {
+		fmt.Println("Delete borrowed book error:", err)
+		return
+	}
+
+	if err := DeleteUser(db, borrower.ID); err != nil {
+		fmt.Println("Delete borrower error:", err)
+		return
+	}
+
 	newBook := Book{
 		Title:       "The Stolen Heir",
 		Author:      "Holly Black",
