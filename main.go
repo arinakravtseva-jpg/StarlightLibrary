@@ -2,26 +2,105 @@ package main
 
 import "fmt"
 
-type Book struct {
-	Title       string
-	Author      string
-	Year        int
-	Description string
-	Available   bool
-}
-
-type User struct {
-	ID       int
-	Login    string
-	Password string
-	Role     string
-}
-
 type LibraryItem interface {
 	GetInfo()
 }
 
 func main() {
+
+	db, err := ConnectDatabase()
+	if err != nil {
+		fmt.Println("Database connection error:", err)
+		return
+	}
+	sqlDB, err := db.DB()
+	if err != nil {
+		fmt.Println("Database error:", err)
+		return
+	}
+	defer sqlDB.Close()
+	if err := db.AutoMigrate(&User{}, &Book{}); err != nil {
+		fmt.Println("Migration error:", err)
+		return
+	}
+
+	fmt.Println("Database tables are ready")
+
+	newUser := User{
+		Login:    "reader02",
+		Password: "hashed_password",
+		Role:     "client",
+	}
+
+	if err := CreateUser(db, &newUser); err != nil {
+		fmt.Println("Create user error:", err)
+		return
+	}
+
+	fmt.Println("New user ID:", newUser.ID)
+
+	foundUser, err := GetUser(db, newUser.ID)
+	if err != nil {
+		fmt.Println("Get user error:", err)
+		return
+	}
+
+	fmt.Println("Found user in database:", foundUser.Login)
+
+	updatedUser := User{
+		Login:    "reader02_updated",
+		Password: "hashed_password",
+		Role:     "admin",
+	}
+
+	if err := UpdateUser(db, newUser.ID, updatedUser); err != nil {
+		fmt.Println("Update user error:", err)
+		return
+	}
+
+	if err := DeleteUser(db, newUser.ID); err != nil {
+		fmt.Println("Delete user error:", err)
+		return
+	}
+
+	newBook := Book{
+		Title:       "The Stolen Heir",
+		Author:      "Holly Black",
+		Year:        2023,
+		Description: "Fantasy novel",
+		Available:   true,
+	}
+
+	if err := CreateBook(db, &newBook); err != nil {
+		fmt.Println("Create book error:", err)
+		return
+	}
+
+	fmt.Println("New book ID:", newBook.ID)
+	foundBook, err := GetBook(db, newBook.ID)
+	if err != nil {
+		fmt.Println("Get book error:", err)
+		return
+	}
+
+	fmt.Println("Found book in database:", foundBook.Title)
+	updatedBook := Book{
+		Title:       "The Stolen Heir",
+		Author:      "Holly Black",
+		Year:        2023,
+		Description: "Updated fantasy novel",
+		Available:   false,
+	}
+
+	if err := UpdateBook(db, newBook.ID, updatedBook); err != nil {
+		fmt.Println("Update book error:", err)
+		return
+	}
+	if err := DeleteBook(db, newBook.ID); err != nil {
+		fmt.Println("Delete book error:", err)
+		return
+	}
+
 	libraryName := "Starlight Library"
 	rating := 4.8
 	isOpen := true
@@ -92,11 +171,11 @@ func main() {
 	fmt.Println("Throne of Glass available:", bookavailability["Throne of Glass"])
 	action := "add"
 
-	foundBook, err := findBook(books, "Throne of Glass")
+	catalogBook, err := findBook(books, "Throne of Glass")
 	if err != nil {
 		fmt.Println("Error:", err)
 	} else {
-		fmt.Println("Found:", foundBook)
+		fmt.Println("Found:", catalogBook)
 	}
 
 	fmt.Println("Library:", libraryName)
