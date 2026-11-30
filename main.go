@@ -1,6 +1,13 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"html/template"
+	"log"
+	"net/http"
+
+	"gorm.io/gorm"
+)
 
 type LibraryItem interface {
 	GetInfo()
@@ -247,6 +254,7 @@ func main() {
 		fmt.Println("Unknown action")
 	}
 	fmt.Println("Books:", len(books))
+	startServer(db)
 
 }
 func showBooks(books []string) {
@@ -290,4 +298,63 @@ func (b *Book) BorrowBook() {
 func (b Book) GetInfo() {
 	fmt.Println("Title:", b.Title)
 	fmt.Println("Author:", b.Author)
+}
+
+func startServer(db *gorm.DB) {
+
+	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+
+		user, err := GetCurrentUser(db, r)
+
+		var login string
+
+		if err == nil {
+			login = user.Login
+		}
+
+		page, err := template.ParseFiles("templates/index.html")
+		if err != nil {
+			http.Error(w, "Page loading error", http.StatusInternalServerError)
+			log.Println("Template error:", err)
+			return
+		}
+
+		if err := page.Execute(w, login); err != nil {
+			log.Println("Page display error:", err)
+		}
+	})
+
+	http.HandleFunc("/catalog", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "templates/catalog.html")
+	})
+
+	http.HandleFunc("/login", LoginHandler(db))
+
+	http.HandleFunc("/register", RegisterHandler(db))
+	http.HandleFunc("/logout", LogoutHandler)
+
+	http.HandleFunc("/admin", func(w http.ResponseWriter, r *http.Request) {
+		user, err := GetCurrentUser(db, r)
+
+		if err != nil {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+
+		if user.Role != "admin" {
+			http.Error(w, "Access denied", http.StatusForbidden)
+			return
+		}
+
+		http.ServeFile(w, r, "templates/admin.html")
+	})
+
+	fmt.Println("Server started: http://localhost:8080")
+	log.Fatal(http.ListenAndServe(":8080", nil))
 }

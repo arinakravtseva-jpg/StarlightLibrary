@@ -67,3 +67,14 @@ func DeleteUser(db *gorm.DB, id uint) error {
 	fmt.Println("User deleted:", user.Login)
 	return nil
 }
+func GetUserByLogin(db *gorm.DB, login string) (User, error) {
+	var user User
+
+	result := db.Where("login = ?", login).First(&user)
+
+	if result.Error != nil {
+		return user, result.Error
+	}
+
+	return user, nil
+}

@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starlight Library — Библиотека звёздного света</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="/" class="logo">✦ Starlight Library</a>
+
+        <nav class="navigation">
+            <a href="/">Главная</a>
+            <a href="/catalog">Каталог</a>
+
+        {{if .}}
+             <span>Привет, {{.}}!</span>
+             <a href="/logout">Выйти</a>
+        {{else}}
+                <a href="/login">Войти</a>
+                <a href="/register" class="register-button">Регистрация</a>
+            {{end}}
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <p class="subtitle">МИР ЗА ПРЕДЕЛАМИ СТРАНИЦ</p>
+
+                <h1>
+                    Открой магию<br>
+                    каждой истории
+                </h1>
+
+                <p class="description">
+                    Погрузись в мир удивительных историй,
+                    волшебных приключений и невероятных открытий.
+                    Твоя следующая любимая книга уже ждёт тебя.
+                </p>
+
+                <a href="/catalog" class="catalog-button">
+                    Открыть каталог
+                </a>
+            </div>
+        </section>
+
+        <section class="welcome">
+            <h2>Добро пожаловать в Starlight Library</h2>
+
+            <p>
+                Каждая книга хранит целый мир.
+                Каждая страница открывает новое приключение.
+                Найди свою историю среди звёзд.
+            </p>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Starlight Library. Все права защищены.</p>
+    </footer>
+
+    <script src="/static/js/script.js"></script>
+
+</body>
+</html>

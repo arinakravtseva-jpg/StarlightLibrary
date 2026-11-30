@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация — Starlight Library</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="/" class="logo">✦ Starlight Library</a>
+
+        <nav class="navigation">
+            <a href="/">Главная</a>
+            <a href="/catalog">Каталог</a>
+            <a href="/login">Войти</a>
+            <a href="/register" class="register-button">Регистрация</a>
+        </nav>
+    </header>
+
+    <main class="auth-section">
+        <div class="auth-card">
+            <p class="subtitle">ТВОЯ ИСТОРИЯ НАЧИНАЕТСЯ ЗДЕСЬ</p>
+            <h1>Создать аккаунт</h1>
+            <p>Присоединяйся к миру Starlight Library</p>
+
+            <form action="/register" method="POST">
+                <label for="login">Логин</label>
+                <input type="text" id="login" name="login"
+                       placeholder="Придумай логин" required>
+
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Придумай пароль" required>
+
+                <button type="submit">Зарегистрироваться</button>
+            </form>
+
+            <p class="auth-link">
+                Уже есть аккаунт? <a href="/login">Войти</a>
+            </p>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Starlight Library</p>
+    </footer>
+
+</body>
+</html>
