@@ -337,7 +337,7 @@ func startServer(db *gorm.DB) {
 	http.HandleFunc("/catalog", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "templates/catalog.html")
 	})
-
+	http.HandleFunc("/api/books", BooksJSONHandler(db))
 	http.HandleFunc("/login", LoginHandler(db))
 
 	http.HandleFunc("/register", RegisterHandler(db))
