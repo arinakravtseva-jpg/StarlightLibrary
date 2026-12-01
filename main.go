@@ -1,10 +1,14 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"html/template"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -355,6 +359,42 @@ func startServer(db *gorm.DB) {
 		http.ServeFile(w, r, "templates/admin.html")
 	})
 
-	fmt.Println("Server started: http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	server := &http.Server{
+		Addr: ":8080",
+	}
+
+	serverErrors := make(chan error, 1)
+
+	go func() {
+		fmt.Println("Server started: http://localhost:8080")
+		serverErrors <- server.ListenAndServe()
+	}()
+
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt)
+	defer signal.Stop(stop)
+
+	select {
+	case sig := <-stop:
+		log.Println("Shutdown signal received:", sig)
+
+	case err := <-serverErrors:
+		if err != nil && err != http.ErrServerClosed {
+			log.Println("Server error:", err)
+		}
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	if err := server.Shutdown(ctx); err != nil {
+		log.Println("Shutdown error:", err)
+
+		if closeErr := server.Close(); closeErr != nil {
+			log.Println("Server close error:", closeErr)
+		}
+	}
+
+	log.Println("Server stopped successfully")
 }
