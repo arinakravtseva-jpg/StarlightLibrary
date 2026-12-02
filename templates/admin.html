@@ -29,11 +29,19 @@
             <h2>Управление книгами</h2>
             <p>Добавление, редактирование и удаление книг из каталога.</p>
 
-            <div class="admin-actions">
-                <button type="button">Добавить книгу</button>
-                <button type="button">Редактировать книгу</button>
-                <button type="button">Удалить книгу</button>
-            </div>
+            <form action="/admin/books/add" method="POST" class="admin-form">
+                <h3>Добавить новую книгу</h3>
+
+                <input type="text" name="title" placeholder="Название книги" required>
+
+                <input type="text" name="author" placeholder="Автор" required>
+
+                <input type="number" name="year" placeholder="Год издания" required>
+
+                <textarea name="description" placeholder="Описание книги" required></textarea>
+
+                <button type="submit">Добавить книгу</button>
+            </form>
         </section>
 
         <section class="admin-block">

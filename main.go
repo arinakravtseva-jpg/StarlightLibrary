@@ -34,6 +34,18 @@ func main() {
 		fmt.Println("Migration error:", err)
 		return
 	}
+
+	adminLogin := os.Getenv("ADMIN_LOGIN")
+	adminPassword := os.Getenv("ADMIN_PASSWORD")
+
+	if adminLogin != "" && adminPassword != "" {
+		if err := CreateAdmin(db, adminLogin, adminPassword); err != nil {
+			log.Println("Admin creation:", err)
+		} else {
+			log.Println("Admin account created successfully")
+		}
+	}
+
 	if err := SeedBooks(db); err != nil {
 		fmt.Println("Book seeding error:", err)
 		return
@@ -376,6 +388,7 @@ func startServer(db *gorm.DB) {
 
 		http.ServeFile(w, r, "templates/admin.html")
 	})
+	http.HandleFunc("/admin/books/add", AddBookHandler(db))
 
 	server := &http.Server{
 		Addr: ":8080",
