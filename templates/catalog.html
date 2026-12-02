@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -26,23 +25,25 @@
         <p>Выбери историю, в которую захочешь погрузиться.</p>
 
         <div class="book-list">
-            <article class="book-card">
-                <h2>A Court of Thorns and Roses</h2>
-                <p>Sarah J. Maas · 2015</p>
-                <p>Фэнтези о магии, приключениях и загадочном мире фейри.</p>
-            </article>
 
+            {{range .}}
             <article class="book-card">
-                <h2>Throne of Glass</h2>
-                <p>Sarah J. Maas · 2012</p>
-                <p>История о приключениях, испытаниях и борьбе за свободу.</p>
-            </article>
+                <h2>{{.Title}}</h2>
 
-            <article class="book-card">
-                <h2>House of Earth and Blood</h2>
-                <p>Sarah J. Maas · 2020</p>
-                <p>Мир магии, тайн и необыкновенных существ.</p>
+                <p>{{.Author}} · {{.Year}}</p>
+
+                <p>{{.Description}}</p>
+
+                {{if .Available}}
+                    <p>Статус: Доступна</p>
+                {{else}}
+                    <p>Статус: Выдана</p>
+                {{end}}
             </article>
+            {{else}}
+                <p>Пока в каталоге нет книг.</p>
+            {{end}}
+
         </div>
     </main>
 
@@ -52,4 +53,3 @@
 
 </body>
 </html>
-```

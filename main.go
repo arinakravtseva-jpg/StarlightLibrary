@@ -34,6 +34,10 @@ func main() {
 		fmt.Println("Migration error:", err)
 		return
 	}
+	if err := SeedBooks(db); err != nil {
+		fmt.Println("Book seeding error:", err)
+		return
+	}
 
 	fmt.Println("Database tables are ready")
 
@@ -335,8 +339,22 @@ func startServer(db *gorm.DB) {
 	})
 
 	http.HandleFunc("/catalog", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "templates/catalog.html")
+
+		var books []Book
+
+		result := db.Find(&books)
+		if result.Error != nil {
+			http.Error(w, "Ошибка загрузки книг", http.StatusInternalServerError)
+			return
+		}
+
+		page := template.Must(template.ParseFiles("templates/catalog.html"))
+
+		if err := page.Execute(w, books); err != nil {
+			log.Println("Catalog page error:", err)
+		}
 	})
+
 	http.HandleFunc("/api/books", BooksJSONHandler(db))
 	http.HandleFunc("/login", LoginHandler(db))
 
