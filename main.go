@@ -407,6 +407,7 @@ func startServer(db *gorm.DB) {
 	})
 	http.HandleFunc("/admin/books/add", AddBookHandler(db))
 	http.HandleFunc("/admin/books/edit", EditBookHandler(db))
+	http.HandleFunc("/admin/books/delete", DeleteBookHandler(db))
 	server := &http.Server{
 		Addr: ":8080",
 	}
