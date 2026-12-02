@@ -386,10 +386,27 @@ func startServer(db *gorm.DB) {
 			return
 		}
 
-		http.ServeFile(w, r, "templates/admin.html")
+		var books []Book
+
+		if err := db.Find(&books).Error; err != nil {
+			http.Error(w, "Ошибка загрузки книг", http.StatusInternalServerError)
+			return
+		}
+
+		page, err := template.ParseFiles("templates/admin.html")
+		if err != nil {
+			http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
+			log.Println("Admin template error:", err)
+			return
+		}
+
+		if err := page.Execute(w, books); err != nil {
+			log.Println("Admin page error:", err)
+		}
+
 	})
 	http.HandleFunc("/admin/books/add", AddBookHandler(db))
-
+	http.HandleFunc("/admin/books/edit", EditBookHandler(db))
 	server := &http.Server{
 		Addr: ":8080",
 	}

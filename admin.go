@@ -53,3 +53,55 @@ func AddBookHandler(db *gorm.DB) http.HandlerFunc {
 		http.Redirect(w, r, "/admin", http.StatusSeeOther)
 	}
 }
+func EditBookHandler(db *gorm.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+
+		user, err := GetCurrentUser(db, r)
+		if err != nil {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+
+		if user.Role != "admin" {
+			http.Error(w, "Access denied", http.StatusForbidden)
+			return
+		}
+
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+
+		id, err := strconv.ParseUint(r.FormValue("id"), 10, 64)
+		if err != nil {
+			http.Error(w, "Invalid book ID", http.StatusBadRequest)
+			return
+		}
+
+		year, err := strconv.Atoi(r.FormValue("year"))
+		if err != nil {
+			http.Error(w, "Invalid year", http.StatusBadRequest)
+			return
+		}
+
+		updatedBook := Book{
+			Title:       r.FormValue("title"),
+			Author:      r.FormValue("author"),
+			Year:        year,
+			Description: r.FormValue("description"),
+			Available:   true,
+		}
+
+		if updatedBook.Title == "" || updatedBook.Author == "" || updatedBook.Description == "" {
+			http.Error(w, "All fields are required", http.StatusBadRequest)
+			return
+		}
+
+		if err := UpdateBook(db, uint(id), updatedBook); err != nil {
+			http.Error(w, "Book update error", http.StatusInternalServerError)
+			return
+		}
+
+		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+	}
+}

@@ -42,6 +42,30 @@
 
                 <button type="submit">Добавить книгу</button>
             </form>
+        
+        <div class="admin-book-list">
+            <h3>Существующие книги</h3>
+
+            {{range .}}
+            <div class="admin-book-item">
+                <h3>{{.Title}}</h3>
+                <p>{{.Author}} · {{.Year}}</p>
+
+                <form action="/admin/books/edit" method="POST" class="admin-form">
+                    <input type="hidden" name="id" value="{{.ID}}">
+
+                    <input type="text" name="title" value="{{.Title}}" required>
+                    <input type="text" name="author" value="{{.Author}}" required>
+                    <input type="number" name="year" value="{{.Year}}" required>
+                    <textarea name="description" required>{{.Description}}</textarea>
+
+                    <button type="submit">Сохранить изменения</button>
+                </form>
+            </div>
+            {{else}}
+            <p>Книг пока нет.</p>
+            {{end}}
+            </div>
         </section>
 
         <section class="admin-block">

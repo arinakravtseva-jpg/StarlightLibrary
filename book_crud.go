@@ -27,6 +27,7 @@ func GetBook(db *gorm.DB, id uint) (Book, error) {
 
 	return book, nil
 }
+
 func UpdateBook(db *gorm.DB, id uint, updatedBook Book) error {
 	var book Book
 
@@ -35,21 +36,21 @@ func UpdateBook(db *gorm.DB, id uint, updatedBook Book) error {
 		return result.Error
 	}
 
-	result = db.Model(&book).Updates(map[string]interface{}{
+	result = db.Model(&Book{}).Where("id = ?", id).Updates(map[string]interface{}{
 		"title":       updatedBook.Title,
 		"author":      updatedBook.Author,
 		"year":        updatedBook.Year,
 		"description": updatedBook.Description,
-		"available":   updatedBook.Available,
 	})
 
 	if result.Error != nil {
 		return result.Error
 	}
 
-	fmt.Println("Book updated:", book.Title)
+	fmt.Println("Book updated:", updatedBook.Title)
 	return nil
 }
+
 func DeleteBook(db *gorm.DB, id uint) error {
 	var book Book
 
