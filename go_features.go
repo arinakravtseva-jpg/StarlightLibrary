@@ -124,5 +124,19 @@ func ShowGoFeatures() {
 	}
 
 	// String package
+
 	fmt.Println("Library name in uppercase:", strings.ToUpper(libraryName))
+	var item LibraryItem = Book{
+		Title:  "A Court of Thorns and Roses",
+		Author: "Sarah J. Maas",
+	}
+	item.GetInfo()
+
+	book := Book{
+		Title:     "Throne of Glass",
+		Available: true,
+	}
+
+	book.BorrowBook()
+	book.CheckAvailability()
 }

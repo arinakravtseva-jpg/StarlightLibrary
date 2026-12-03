@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"syscall"
 	"time"
 
 	"gorm.io/gorm"
@@ -19,6 +20,9 @@ type AdminPageData struct {
 
 func main() {
 	db, err := ConnectDatabase()
+	if os.Getenv("SHOW_GO_FEATURES") == "1" {
+		ShowGoFeatures()
+	}
 	if err != nil {
 		log.Println("Database connection error:", err)
 		return
@@ -171,7 +175,7 @@ func startServer(db *gorm.DB) {
 	}()
 
 	stop := make(chan os.Signal, 1)
-	signal.Notify(stop, os.Interrupt)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	defer signal.Stop(stop)
 
 	select {
