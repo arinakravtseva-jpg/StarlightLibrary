@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"os"
 
 	"gorm.io/driver/postgres"
@@ -18,20 +19,20 @@ func ConnectDatabase() (*gorm.DB, error) {
 
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("database connection failed: %w", err)
 	}
 
 	sqlDB, err := db.DB()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("database configuration failed: %w", err)
 	}
 
 	if err := sqlDB.Ping(); err != nil {
 		sqlDB.Close()
-		return nil, err
+		return nil, fmt.Errorf("database ping failed: %w", err)
 	}
 
-	fmt.Println("Database connected successfully")
+	log.Println("Database connected successfully")
 
 	return db, nil
 }
