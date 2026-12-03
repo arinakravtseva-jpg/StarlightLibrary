@@ -61,7 +61,8 @@
 
                     <button type="submit">Сохранить изменения</button>
                 </form>
-                <form action="/admin/books/delete" method="POST"onsubmit="return confirm('Удалить эту книгу?');">
+                <form action="/admin/books/delete" method="POST"
+                    onsubmit="return confirm('Удалить эту книгу?');">
                     <input type="hidden" name="id" value="{{.ID}}">
                     <button type="submit">Удалить книгу</button>
                 </form>
