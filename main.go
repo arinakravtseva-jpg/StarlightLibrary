@@ -20,12 +20,13 @@ type AdminPageData struct {
 
 func main() {
 	db, err := ConnectDatabase()
-	if os.Getenv("SHOW_GO_FEATURES") == "1" {
-		ShowGoFeatures()
-	}
 	if err != nil {
 		log.Println("Database connection error:", err)
 		return
+	}
+
+	if os.Getenv("SHOW_GO_FEATURES") == "1" {
+		ShowGoFeatures()
 	}
 
 	sqlDB, err := db.DB()
