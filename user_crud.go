@@ -46,7 +46,7 @@ func UpdateUser(db *gorm.DB, id uint, updatedUser User) error {
 		return result.Error
 	}
 
-	fmt.Println("User updated:", user.Login)
+	fmt.Println("User updated:", updatedUser.Login)
 	return nil
 }
 func DeleteUser(db *gorm.DB, id uint) error {

@@ -277,3 +277,110 @@ body {
 .admin-actions button:hover {
     background-color: #e2c47f;
 }
+
+/* Admin forms */
+
+.admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 650px;
+    margin: 25px 0;
+}
+
+.admin-form input,
+.admin-form textarea,
+.admin-form select {
+    width: 100%;
+    padding: 13px;
+    background-color: #0b1020;
+    border: 1px solid #536080;
+    border-radius: 5px;
+    color: #f5f0e6;
+    font: inherit;
+}
+
+.admin-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.admin-form input:focus,
+.admin-form textarea:focus,
+.admin-form select:focus {
+    outline: none;
+    border-color: #d6b66e;
+}
+
+.admin-form button,
+.admin-book-item button {
+    padding: 12px 18px;
+    background-color: #c5a45e;
+    color: #10182d;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.admin-book-list {
+    margin-top: 35px;
+}
+
+.admin-book-item {
+    padding: 22px;
+    margin-top: 18px;
+    background-color: #0b1020;
+    border: 1px solid #536080;
+    border-radius: 8px;
+}
+
+.admin-book-item h3 {
+    color: #d6b66e;
+    margin-bottom: 12px;
+}
+
+/* Mobile layout */
+
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .navigation {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .hero {
+        min-height: 500px;
+        padding: 60px 7%;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .description {
+        font-size: 16px;
+    }
+
+    .welcome {
+        padding: 60px 7%;
+    }
+
+    .admin-section {
+        padding: 40px 5%;
+    }
+
+    .admin-block {
+        padding: 20px;
+    }
+
+    .auth-card {
+        padding: 25px;
+    }
+}

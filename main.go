@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"html/template"
 	"log"
 	"net/http"
@@ -98,7 +97,12 @@ func startServer(db *gorm.DB) {
 			return
 		}
 
-		page := template.Must(template.ParseFiles("templates/catalog.html"))
+		page, err := template.ParseFiles("templates/catalog.html")
+		if err != nil {
+			log.Println("Catalog template error:", err)
+			http.Error(w, "Page loading error", http.StatusInternalServerError)
+			return
+		}
 
 		if err := page.Execute(w, books); err != nil {
 			log.Println("Catalog page error:", err)
@@ -162,7 +166,7 @@ func startServer(db *gorm.DB) {
 	serverErrors := make(chan error, 1)
 
 	go func() {
-		fmt.Println("Server started: http://localhost:8080")
+		log.Println("Server started: http://localhost:8080")
 		serverErrors <- server.ListenAndServe()
 	}()
 

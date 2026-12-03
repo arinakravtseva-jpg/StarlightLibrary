@@ -12,6 +12,21 @@ func BooksJSONHandler(db *gorm.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 
+		if r.Method != http.MethodGet {
+			user, err := GetCurrentUser(db, r)
+			if err != nil {
+				log.Println("API: unauthorized access attempt")
+				http.Error(w, "Unauthorized", http.StatusUnauthorized)
+				return
+			}
+
+			if user.Role != "admin" {
+				log.Println("API: forbidden access attempt by", user.Login)
+				http.Error(w, "Forbidden", http.StatusForbidden)
+				return
+			}
+		}
+
 		switch r.Method {
 		case http.MethodGet:
 			var books []Book
