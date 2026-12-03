@@ -46,7 +46,7 @@
         <div class="admin-book-list">
             <h3>Существующие книги</h3>
 
-            {{range .}}
+            {{range .Books}}
             <div class="admin-book-item">
                 <h3>{{.Title}}</h3>
                 <p>{{.Author}} · {{.Year}}</p>
@@ -72,16 +72,63 @@
             </div>
         </section>
 
+        
         <section class="admin-block">
             <h2>Управление пользователями</h2>
-            <p>Просмотр и управление аккаунтами читателей.</p>
+            <p>Добавление, просмотр, редактирование и удаление аккаунтов.</p>
 
-            <div class="admin-actions">
-                <button type="button">Просмотреть пользователей</button>
-                <button type="button">Изменить пользователя</button>
-                <button type="button">Удалить пользователя</button>
+            <form action="/admin/users/add" method="POST" class="admin-form">
+                <h3>Добавить пользователя</h3>
+
+                <input type="text" name="login" placeholder="Логин" required>
+
+                <input type="password" name="password" placeholder="Пароль" required>
+
+                <select name="role" required>
+                    <option value="client">Читатель</option>
+                    <option value="admin">Администратор</option>
+                </select>
+
+                <button type="submit">Добавить пользователя</button>
+            </form>
+
+            <div class="admin-book-list">
+                <h3>Существующие пользователи</h3>
+
+                {{range .Users}}
+                <div class="admin-book-item">
+                    <h3>{{.Login}}</h3>
+                    <p>ID: {{.ID}}</p>
+                    <p>Роль: {{.Role}}</p>
+
+                    <form action="/admin/users/edit" method="POST" class="admin-form">
+                        <input type="hidden" name="id" value="{{.ID}}">
+
+                        <input type="text" name="login" value="{{.Login}}" required>
+
+                        <select name="role" required>
+                            <option value="client" {{if eq .Role "client"}}selected{{end}}>Читатель</option>
+                            <option value="admin" {{if eq .Role "admin"}}selected{{end}}>Администратор</option>
+                        </select>
+
+                        <input type="password" name="password" placeholder="Новый пароль (необязательно)">
+
+                        <button type="submit">Сохранить изменения</button>
+                    </form>
+
+                    <form action="/admin/users/delete" method="POST"
+                  onsubmit="return confirm('Удалить этого пользователя?');">
+                        <input type="hidden" name="id" value="{{.ID}}">
+                        <button type="submit">Удалить пользователя</button>
+                    </form>
+                </div>
+                {{else}}
+                <p>Пользователей пока нет.</p>
+                {{end}}
             </div>
         </section>
+
+
     </main>
 
     <footer class="footer">

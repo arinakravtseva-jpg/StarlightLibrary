@@ -17,6 +17,11 @@ type LibraryItem interface {
 	GetInfo()
 }
 
+type AdminPageData struct {
+	Books []Book
+	Users []User
+}
+
 func main() {
 
 	db, err := ConnectDatabase()
@@ -386,10 +391,15 @@ func startServer(db *gorm.DB) {
 			return
 		}
 
-		var books []Book
+		var data AdminPageData
 
-		if err := db.Find(&books).Error; err != nil {
+		if err := db.Find(&data.Books).Error; err != nil {
 			http.Error(w, "Ошибка загрузки книг", http.StatusInternalServerError)
+			return
+		}
+
+		if err := db.Find(&data.Users).Error; err != nil {
+			http.Error(w, "Ошибка загрузки пользователей", http.StatusInternalServerError)
 			return
 		}
 
@@ -400,14 +410,18 @@ func startServer(db *gorm.DB) {
 			return
 		}
 
-		if err := page.Execute(w, books); err != nil {
+		if err := page.Execute(w, data); err != nil {
 			log.Println("Admin page error:", err)
 		}
-
 	})
+
 	http.HandleFunc("/admin/books/add", AddBookHandler(db))
 	http.HandleFunc("/admin/books/edit", EditBookHandler(db))
 	http.HandleFunc("/admin/books/delete", DeleteBookHandler(db))
+	http.HandleFunc("/admin/users/add", AddUserHandler(db))
+	http.HandleFunc("/admin/users/edit", EditUserHandler(db))
+	http.HandleFunc("/admin/users/delete", DeleteUserHandler(db))
+
 	server := &http.Server{
 		Addr: ":8080",
 	}
