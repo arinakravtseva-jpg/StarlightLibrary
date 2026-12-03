@@ -139,4 +139,15 @@ func ShowGoFeatures() {
 
 	book.BorrowBook()
 	book.CheckAvailability()
+	foundBook, err := findBook(books, "Throne of Glass")
+	if err != nil {
+		fmt.Println("Search error:", err)
+	} else {
+		fmt.Println("Found book:", foundBook)
+	}
+
+	_, err = findBook(books, "Unknown Book")
+	if err != nil {
+		fmt.Println("Search error:", err)
+	}
 }
